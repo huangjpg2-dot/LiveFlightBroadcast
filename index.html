@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无人机实时影像监控</title>
+    <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+        .container {
+            text-align: center;
+            width: 80%;
+            max-width: 960px;
+        }
+        video {
+            width: 100%;
+            background-color: #000;
+            border: 2px solid #333;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        h1 {
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛸 无人机实时影像本地监控后台</h1>
+    <video id="videoElement" controls autoplay muted></video>
+</div>
+
+<script>
+    // 1. 确保在页面加载完成后执行
+    document.addEventListener('DOMContentLoaded', () => {
+        if (mpegts.getFeatureList().mseLivePlayback) {
+            const videoElement = document.getElementById('videoElement');
+            
+            // 2. 填写你在 VLC 验证成功的 HTTP-FLV 播放地址
+            // 注意：请将 192.168.X.X 替换为你电脑的实际局域网 IP，或者在本地测试时直接写 localhost
+            // const streamUrl = 'http://10.242.240.219:8080/live/drone01.flv';
+            // const streamUrl = 'https://43.167.175.27/live/drone01.flv';
+            const streamUrl = 'http://43.167.175.27:8080/live/drone01.flv';
+
+            // 3. 创建播放器实例
+            const player = mpegts.createPlayer({
+                type: 'flv',  // 指定媒体格式
+                isLive: true, // 声明这是直播流
+                url: streamUrl
+            }, {
+                enableStashBuffer: false, // 关闭首屏缓存，追求最低延迟
+                liveBufferLatencyChasing: true // 自动追赶延迟
+            });
+
+            // 4. 将播放器挂载到 video 标签并加载
+            player.attachMediaElement(videoElement);
+            player.load();
+            player.play();
+        } else {
+            alert('抱歉，您的浏览器不支持 MSE 直播播放。');
+        }
+    });
+</script>
+
+</body>
+</html>
